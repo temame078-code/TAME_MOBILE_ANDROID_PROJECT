@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111111">
+<title>TAME MOBILE MANAGEMENT</title>
+<style>
+:root{--bg:#101010;--panel:#1b1b1b;--gold:#facc15;--muted:#aaa;--line:#333}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f5f5;font:15px Arial,sans-serif}
+header{padding:18px 16px;background:#171717;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+h1{font-size:19px;margin:0;color:var(--gold)}header small{color:var(--muted)}
+nav{display:flex;gap:7px;overflow:auto;padding:10px;background:#151515;position:sticky;top:62px;z-index:2}
+button,.btn{border:0;border-radius:9px;padding:11px 13px;background:var(--gold);color:#111;font-weight:700;cursor:pointer}
+nav button{white-space:nowrap;background:#292929;color:#eee}nav button.active{background:var(--gold);color:#111}
+main{padding:14px;max-width:850px;margin:auto}.page{display:none}.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.stat{font-size:25px;color:var(--gold);font-weight:800;margin-top:7px}
+label{display:block;color:#ddd;margin:10px 0 5px}input,select{width:100%;padding:12px;border-radius:8px;border:1px solid #444;background:#101010;color:#fff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.secondary{background:#333;color:#fff}.danger{background:#8b2525;color:#fff}
+.item{border-bottom:1px solid var(--line);padding:12px 0}.item:last-child{border:0}
+.muted{color:var(--muted);font-size:13px}.gold{color:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px 5px;border-bottom:1px solid var(--line)}
+@media(max-width:430px){.grid{grid-template-columns:1fr 1fr}.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>TAME MOBILE MANAGEMENT</h1><small id="subtitle">Offline mobile shop stock & sales</small></header>
+<nav id="nav">
+<button class="active" data-page="dashboard">Dashboard</button><button data-page="add">Mobile IN</button>
+<button data-page="stock">Mobile Stock</button><button data-page="sell">Mobile OUT</button>
+<button data-page="finance">Finance</button><button data-page="reports">Reports</button><button data-page="settings">Settings</button>
+</nav>
+<main>
+<section id="dashboard" class="page active">
+<div class="grid">
+<div class="card"><div class="muted" data-en="Phones in stock" data-or="Bilbila kuusaa keessa jiran">Phones in stock</div><div class="stat" id="countStock">0</div></div>
+<div class="card"><div class="muted" data-en="Phones sold" data-or="Bilbila gurguraman">Phones sold</div><div class="stat" id="countSold">0</div></div>
+<div class="card"><div class="muted" data-en="Purchase total" data-or="Gatii bittaa waliigalaa">Purchase total</div><div class="stat" id="purchaseTotal">0</div></div>
+<div class="card"><div class="muted" data-en="Sales total" data-or="Gurgurtaa waliigalaa">Sales total</div><div class="stat" id="salesTotal">0</div></div>
+<div class="card"><div class="muted" data-en="Gross profit" data-or="Bu'aa waliigalaa">Gross profit</div><div class="stat" id="profitTotal">0</div></div>
+</div><div class="card"><h3>Recent activity / Sochii dhiyoo</h3><div id="recent" class="muted">No records yet.</div></div>
+</section>
+<section id="add" class="page">
+<div class="card"><h3>➕ Mobile IN / Bilbila galchuu</h3>
+<form id="addForm">
+<div class="row"><div><label>Brand / Maqaa</label><input name="brand" required placeholder="Samsung / Apple"></div><div><label>Model / Modelii</label><input name="model" required placeholder="A15 / iPhone 13"></div></div>
+<div class="row"><div><label>RAM</label><input name="ram" placeholder="6GB"></div><div><label>Storage</label><input name="storage" placeholder="128GB"></div></div>
+<label>IMEI 1</label><input name="imei1" required inputmode="numeric">
+<label>IMEI 2 (optional)</label><input name="imei2" inputmode="numeric">
+<div class="row"><div><label>Purchase price / Gatii bitame</label><input name="buy" type="number" min="0" required></div><div><label>Date / Guyyaa</label><input name="date" type="date" required></div></div>
+<div class="actions"><button type="submit">Save Mobile / Galmeessi</button><button type="reset" class="secondary">Clear</button></div>
+</form></div>
+</section>
+<section id="stock" class="page"><div class="card"><h3>📱 Mobile Stock / Kuusaa</h3><input id="stockSearch" placeholder="Search brand, model or IMEI..."><div id="stockList"></div></div></section>
+<section id="sell" class="page"><div class="card"><h3>➖ Mobile OUT / Bilbila gurguruu</h3>
+<label>Choose phone / Bilbila filadhu</label><select id="sellPhone"></select>
+<div class="row"><div><label>Sale price / Gatii gurgurame</label><input id="sellPrice" type="number" min="0"></div><div><label>Date / Guyyaa</label><input id="sellDate" type="date"></div></div>
+<div class="actions"><button id="sellBtn">Complete Sale / Gurguri</button></div><p class="muted">Only phones currently in stock can be sold.</p></div></section>
+<section id="finance" class="page"><div class="card"><h3>💰 Finance / Herrega</h3><div id="financeSummary"></div></div></section>
+<section id="reports" class="page"><div class="card"><h3>📊 Reports / Gabaasa</h3><div id="reportContent"></div><div class="actions"><button id="exportBtn">Backup JSON</button><button class="secondary" id="csvBtn">Export CSV</button><label class="btn secondary" style="display:inline-block">Restore JSON<input id="restoreFile" type="file" accept="application/json" hidden></label></div></div></section>
+<section id="settings" class="page"><div class="card"><h3>⚙️ Settings / Qindaa'ina</h3>
+<label>Language / Afaan</label><select id="language"><option value="en">English</option><option value="or">Afaan Oromoo</option></select>
+<p class="muted">Data is saved on this device only. Export a backup regularly before changing or removing the app.</p>
+<div class="actions"><button class="danger" id="clearAll">Delete all data / Data hunda haqi</button></div></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let phones=JSON.parse(localStorage.getItem('tame_phones')||'[]');
+const today=()=>new Date().toISOString().slice(0,10);
+$('#addForm [name=date]').value=today();$('#sellDate').value=today();
+function save(){localStorage.setItem('tame_phones',JSON.stringify(phones));render()}
+function money(n){return Number(n||0).toLocaleString(undefined,{maximumFractionDigits:2})}
+function sold(){return phones.filter(p=>p.status==='Sold')}
+function render(){
+let inStock=phones.filter(p=>p.status==='In Stock'), sales=sold();
+$('#countStock').textContent=inStock.length;$('#countSold').textContent=sales.length;
+$('#purchaseTotal').textContent=money(phones.reduce((a,p)=>a+Number(p.buy),0));
+$('#salesTotal').textContent=money(sales.reduce((a,p)=>a+Number(p.sell),0));
+$('#profitTotal').textContent=money(sales.reduce((a,p)=>a+Number(p.sell)-Number(p.buy),0));
+$('#recent').innerHTML=phones.slice(-5).reverse().map(p=>`<div class="item">${esc(p.brand)} ${esc(p.model)} — ${p.status}<div class="muted">${esc(p.imei1)} · ${p.date}</div></div>`).join('')||'No records yet.';
+let q=($('#stockSearch')?.value||'').toLowerCase();
+let filtered=phones.filter(p=>(p.brand+' '+p.model+' '+p.imei1+' '+p.imei2).toLowerCase().includes(q));
+$('#stockList').innerHTML=filtered.map(p=>`<div class="item"><b>${esc(p.brand)} ${esc(p.model)}</b> <span class="gold">${p.status}</span><div class="muted">RAM ${esc(p.ram||'-')} · ${esc(p.storage||'-')} · IMEI: ${esc(p.imei1)}</div><div class="muted">Buy: ${money(p.buy)} ${p.sell?('· Sell: '+money(p.sell)):''} · ${p.date}</div>${p.status==='In Stock'?`<button class="secondary" onclick="prepareSell('${p.id}')">Sell / Gurguri</button>`:''} <button class="danger" onclick="removePhone('${p.id}')">Delete</button></div>`).join('')||'<p class="muted">No matching phones.</p>';
+let opts=inStock.map(p=>`<option value="${p.id}">${esc(p.brand)} ${esc(p.model)} — ${esc(p.imei1)}</option>`).join('');
+$('#sellPhone').innerHTML=opts||'<option value="">No phones in stock</option>';
+$('#financeSummary').innerHTML=`<p>Purchase total: <b>${money(phones.reduce((a,p)=>a+ +p.buy,0))}</b></p><p>Sales total: <b>${money(sales.reduce((a,p)=>a+ +p.sell,0))}</b></p><p>Gross profit: <b class="gold">${money(sales.reduce((a,p)=>a+(+p.sell)-(+p.buy),0))}</b></p>`;
+$('#reportContent').innerHTML=`Total phones registered: <b>${phones.length}</b><br>In stock: <b>${inStock.length}</b><br>Sold: <b>${sales.length}</b><br>Sales transactions: <b>${sales.length}</b>`;
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('#addForm').addEventListener('submit',e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));if(phones.some(p=>p.imei1===d.imei1||(d.imei2&&p.imei1===d.imei2)||p.imei2===d.imei1)){alert('IMEI already exists / IMEI kana duraan galmaa’eera');return}phones.push({...d,id:crypto.randomUUID(),buy:+d.buy,status:'In Stock'});save();e.target.reset();e.target.date.value=today();alert('Saved / Galmaa’eera')});
+window.removePhone=id=>{if(confirm('Delete this phone record?')){phones=phones.filter(p=>p.id!==id);save()}};
+window.prepareSell=id=>{$('#sellPhone').value=id;showPage('sell')};
+$('#sellBtn').onclick=()=>{let p=phones.find(x=>x.id===$('#sellPhone').value),price=Number($('#sellPrice').value);if(!p||!price||price<0){alert('Select a phone and enter sale price');return}p.status='Sold';p.sell=price;p.sellDate=$('#sellDate').value||today();save();$('#sellPrice').value='';alert('Sale saved / Gurgurtaan galmaa’eera')};
+$('#stockSearch').addEventListener('input',render);
+function showPage(id){$$('.page').forEach(x=>x.classList.toggle('active',x.id===id));$$('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id))}
+$$('nav button').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+$('#exportBtn').onclick=()=>download('tame-mobile-backup.json',JSON.stringify({version:1,phones},null,2),'application/json');
+$('#csvBtn').onclick=()=>{let rows=[['Brand','Model','RAM','Storage','IMEI1','IMEI2','Buy','Sell','Status','Date'],...phones.map(p=>[p.brand,p.model,p.ram,p.storage,p.imei1,p.imei2,p.buy,p.sell||'',p.status,p.date])];download('tame-mobile-report.csv',rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n'),'text/csv')};
+function download(name,data,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
+$('#restoreFile').onchange=async e=>{try{let data=JSON.parse(await e.target.files[0].text());if(!Array.isArray(data.phones))throw 0;if(confirm('Replace current records with backup?')){phones=data.phones;save();alert('Backup restored')}}catch{alert('Invalid backup file')}};
+$('#clearAll').onclick=()=>{if(confirm('Permanently delete all phone records?')){phones=[];save()}};
+$('#language').onchange=e=>{let or=e.target.value==='or';$$('[data-en]').forEach(el=>el.textContent=or?el.dataset.or:el.dataset.en)};
+render();
+</script></body></html>
